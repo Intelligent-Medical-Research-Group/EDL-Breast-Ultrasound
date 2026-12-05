@@ -10,6 +10,10 @@ This repository provides clean, self-contained source code for data loading and 
 
 ## Method Overview
 
+<p align="center">
+  <img src="assets/model_architecture.png" alt="Standard softmax versus evidential deep learning (EDL) with uncertainty-based rejection" width="740">
+</p>
+
 1. **Backbone Architectures**: ImageNet-pretrained `ResNet-34`, `ConvNeXt-Tiny`, and `Swin-Tiny` with a two-class linear output head (benign = `0`, malignant = `1`).
 2. **Evidential Deep Learning (EDL)**: Outputs non-negative class evidence $`e_c = \mathrm{softplus}(z_c)`$, Dirichlet parameters $`\alpha_c = e_c + 1`$, total strength $`S = \sum_{c=1}^{K}\alpha_c`$, belief masses $`b_c = e_c / S`$, predictive probabilities $`\hat{p}_c = \alpha_c / S`$, and Dirichlet vacuity uncertainty $`u = K / S`$ (where $`K = 2`$). Trained with class-weighted Dirichlet Bayes squared-error risk plus an annealed Kullback–Leibler divergence penalty ($`\lambda_t = \min(1, t/10)`$).
 3. **Validation-Calibrated Selective Rejection**: With trained EDL weights fixed, a source-cohort uncertainty threshold $`\tau = \bar{u}_{\mathrm{valid}} + k\,s_{\mathrm{valid}}`$ is selected on the validation split over a 31-point grid $`k \in \{0.0, 0.1, \dots, 3.0\}`$ to maximize validation accepted-subset F1 score subject to a validation rejection rate $`\le 15\%`$. During internal testing and external cross-cohort transfer, images with $`u < \tau`$ receive automated labels and images with $`u \ge \tau`$ are rejected for specialist review.
@@ -23,6 +27,8 @@ EDL-Breast-Ultrasound/
 ├── README.md
 ├── LICENSE
 ├── requirements.txt
+├── assets/
+│   └── model_architecture.png
 ├── src/
 │   ├── dataset.py          # Aspect-ratio-preserving black-pad resize, ultrasound augmentations, Dataset loader
 │   ├── models.py           # ResNet-34 / ConvNeXt-Tiny / Swin-Tiny builders, EDLLoss, Dirichlet outputs

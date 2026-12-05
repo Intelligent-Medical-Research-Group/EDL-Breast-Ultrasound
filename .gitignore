@@ -15,6 +15,7 @@ checkpoints/
 *.xlsx
 *.csv
 *.png
+!assets/*.png
 *.jpg
 *.jpeg
 *.tiff
